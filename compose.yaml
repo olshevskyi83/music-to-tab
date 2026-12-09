@@ -1,0 +1,23 @@
+services:
+  app:
+    build:
+      context: .
+      target: base
+    ports:
+      - "${HOST_PORT:-8082}:8000"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  test:
+    build:
+      context: .
+      target: test
+    profiles: ["test"]
+    user: app
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+    working_dir: /app
+    volumes:
+      - ./:/app:ro
